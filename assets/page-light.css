@@ -1,0 +1,5 @@
+:root{--bg:#f8fafc;--card:#fff;--soft:#e6f1fb;--line:#dce6f2;--note:#fff4e2;--ink:#0a1628;--body:#334155;--muted:#56657a;--brand:#075a9a;--accent-fill:#f7bd4d}
+.top{background:rgba(255,255,255,.95);border-top:0;border-image:none;border-bottom:1px solid var(--line)}
+.warn{border-inline-start:0}.foot2{border-top:0}
+.field input,.field textarea,.field select{border-color:#8296ad}
+.field textarea{field-sizing:content;min-height:5.6rem}

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>התרגיל: דף הנחיות לסוכן · קלוד למתקדמים</title>
+<meta name="description" content="דף תרגיל לטלפון: כותבים מטרה, הקשר, גבולות ובדיקה, ומקבלים הנחיה מוכנה לסוכן.">
+<link rel="canonical" href="https://arielnevo.github.io/claude-advanced/workshop.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
+<meta property="og:title" content="התרגיל · קלוד למתקדמים">
+<meta property="og:description" content="כותבים מטרה, הקשר, גבולות ובדיקה, ומקבלים הנחיה מוכנה לסוכן.">
+<meta property="og:url" content="https://arielnevo.github.io/claude-advanced/workshop.html">
+<meta property="og:image" content="https://arielnevo.github.io/claude-advanced/media/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/page.css?v=7">
+<link rel="stylesheet" href="assets/page-light.css?v=7">
+</head>
+<body>
+<a class="skip" href="#main">דילוג לתוכן</a>
+<header class="top"><a href="./" class="brand">קלוד למתקדמים</a>
+<nav aria-label="ניווט"><a href="#s1">כתיבה</a><a href="#s2">בדיקה</a><a href="#s3">בבית</a></nav></header>
+<main id="main">
+  <section class="hero">
+    <h1>דף הנחיות אחד לסוכן</h1>
+    <p>בוחרים משימה אמיתית וכותבים ארבעה חלקים. הדף מרכיב מהם הנחיה מוכנה להעתקה.</p>
+    <div class="warn"><strong>לפני שמתחילים:</strong> בלי סיסמאות, פרטי תשלום או מידע על אנשים אחרים. מה שתכתבו נשמר רק בדפדפן הזה.</div>
+    <div class="row"><button class="btn" data-ex="study" type="button">דוגמה ללימודים</button><button class="btn" data-ex="life" type="button">דוגמה פרטית</button><button class="btn ghost" id="clear" type="button">ניקוי</button></div>
+  </section>
+  <section id="s1" class="step">
+    <h2><span>1</span> כותבים</h2>
+    <div class="field"><label for="goal">מטרה: מה יוצא בסוף, ולמי?</label><textarea id="goal" rows="2"></textarea></div>
+    <div class="field"><label for="ctx">הקשר: מה הסוכן צריך לקרוא או לדעת?</label><textarea id="ctx" rows="2"></textarea></div>
+    <div class="field"><label for="lim">גבולות: מה אסור, ומתי עוצרים לשאול?</label><textarea id="lim" rows="2"></textarea></div>
+    <div class="field"><label for="chk">בדיקה: איך נדע שזה נכון?</label><textarea id="chk" rows="2"></textarea></div>
+    <h3>ההנחיה שלכם</h3>
+    <div class="out" id="out" aria-live="polite"></div>
+    <button class="btn" id="copy" type="button">העתקה</button><span class="copied" id="copied" hidden>הועתק</span>
+  </section>
+  <section id="s2" class="step">
+    <h2><span>2</span> מחליפים ומחפשים חור</h2>
+    <p>קראו את הדף של מישהו אחר כאילו אתם סוכן מילולי מדי.</p>
+    <ul class="rubric">
+      <li>האם ברור איך נראית תוצאה גמורה?</li>
+      <li>מה הסוכן ינחש, כי לא כתבתם לו?</li>
+      <li>האם יש פעולה שקשה להחזיר: מחיקה, שליחה, תשלום?</li>
+      <li>האם אדם אחר יכול לבצע את הבדיקה?</li>
+    </ul>
+  </section>
+  <section id="s3" class="step">
+    <h2><span>3</span> ממשיכים בבית</h2>
+    <p>בחרו מסלול אחד. עובדים תמיד על עותק של הקבצים.</p>
+    <ul class="rubric">
+      <li><b>שיחה, בלי תשלום:</b> הריצו את ההנחיה בצ׳ט, תקנו פעמיים ורשמו מה השתנה.</li>
+      <li><b>סוכן, בלי תשלום:</b> Codex באפליקציית המחשב או Antigravity. שניהם מוגבלים במכסה.</li>
+      <li><b>צוות, עם מנוי:</b> Claude Code. סוכן אחד בונה, ואחר מחפש טעויות.</li>
+    </ul>
+    <h3>מה מגישים: חמש שורות</h3>
+    <ol class="beats"><li>מה ביקשתי.</li><li>מה קיבלתי.</li><li>מה בדקתי, ואיך.</li><li>מה תיקנתי.</li><li>מה לא הייתי מאציל.</li></ol>
+  </section>
+</main>
+<footer class="foot2"><p>ד״ר אריאל נבו · <a href="./">חזרה למצגת</a> · <a href="accessibility.html">הצהרת נגישות</a></p><p>הדוגמאות מומצאות. תנאי השימוש החינמי נבדקו ב-22.12.2026 ועשויים להשתנות.</p></footer>
+<script src="assets/workshop.js?v=7"></script>
+</body>
+</html>

@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>תקציב הסמסטר</title>
+<style>
+:root {
+  color-scheme: light;
+  --surface-0: #f4f4f2;
+  --surface-1: #fcfcfb;
+  --border: #dcdbd6;
+  --grid: #e8e7e3;
+  --text-primary: #0b0b0b;
+  --text-secondary: #52514e;
+  --series-1: #2a78d6;
+  --flag: #b4541a;
+  --flag-bg: #fdf1e8;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --surface-0: #111110;
+    --surface-1: #1a1a19;
+    --border: #3a3a37;
+    --grid: #2b2b29;
+    --text-primary: #f0efec;
+    --text-secondary: #c3c2b7;
+    --series-1: #3987e5;
+    --flag: #f0a46c;
+    --flag-bg: #2e2117;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface-0: #111110;
+  --surface-1: #1a1a19;
+  --border: #3a3a37;
+  --grid: #2b2b29;
+  --text-primary: #f0efec;
+  --text-secondary: #c3c2b7;
+  --series-1: #3987e5;
+  --flag: #f0a46c;
+  --flag-bg: #2e2117;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--surface-0);
+  color: var(--text-primary);
+  font-family: system-ui, "Segoe UI", Arial, sans-serif;
+  line-height: 1.55;
+}
+main { max-width: 860px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-size: 1.6rem; margin: 0 0 4px; }
+h2 { font-size: 1.15rem; margin: 0 0 4px; }
+p { margin: 0 0 8px; }
+.muted { color: var(--text-secondary); }
+.demo {
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin: 12px 0 20px;
+  font-size: .95rem;
+}
+.card {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+.hero { display: flex; flex-wrap: wrap; gap: 24px; align-items: baseline; }
+.hero-num { font-size: 2.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.stats { display: flex; flex-wrap: wrap; gap: 24px; }
+.stats div { font-variant-numeric: tabular-nums; }
+.stats b { display: block; font-size: 1.2rem; }
+.chart { position: relative; width: 100%; margin-top: 12px; }
+/* ה-SVG מצויר בפיקסלים אמיתיים, בכיוון פיזי (ltr), כדי ש-text-anchor יתנהג צפוי. כל טקסט עברי מקבל direction=rtl משלו. */
+.chart svg { display: block; overflow: visible; direction: ltr; }
+.chart text { fill: var(--text-secondary); font-size: 13px; font-family: inherit; }
+.chart .val { fill: var(--text-primary); font-variant-numeric: tabular-nums; }
+.chart .mark { fill: var(--flag); font-weight: 700; }
+.chart .bar { fill: var(--series-1); }
+.chart .bar.flagged { stroke: var(--flag); stroke-width: 1.5; }
+.chart .grid { stroke: var(--grid); stroke-width: 1; }
+.chart .axis { stroke: var(--border); stroke-width: 1; }
+.chart .hit { fill: transparent; cursor: default; outline: none; }
+.chart .hit:hover + .bar, .chart .hit:focus + .bar { opacity: .8; }
+.chart .hit:focus-visible { stroke: var(--text-primary); stroke-width: 2; }
+.tip {
+  position: absolute;
+  pointer-events: none;
+  background: var(--surface-1);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: .9rem;
+  box-shadow: 0 4px 12px rgba(0,0,0,.12);
+  max-width: min(280px, 100%);
+  opacity: 0;
+  transition: opacity .1s;
+  z-index: 2;
+}
+.tip.show { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .tip { transition: none; } }
+.legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: .9rem; color: var(--text-secondary); margin-top: 8px; }
+.swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-inline-end: 6px; }
+.swatch.plain { background: var(--series-1); }
+.swatch.flag { border: 1.5px solid var(--flag); background: repeating-linear-gradient(45deg, var(--surface-1) 0 2px, var(--series-1) 2px 6px); }
+.legend .mark { color: var(--flag); font-weight: 700; }
+details { margin-top: 12px; }
+summary { cursor: pointer; color: var(--text-secondary); }
+table { border-collapse: collapse; width: 100%; margin-top: 8px; font-variant-numeric: tabular-nums; font-size: .95rem; }
+th, td { text-align: start; padding: 6px 8px; border-bottom: 1px solid var(--grid); }
+th { color: var(--text-secondary); font-weight: 600; }
+td.num, th.num { text-align: end; }
+.flags { list-style: none; padding: 0; margin: 8px 0 0; }
+.flags li {
+  background: var(--flag-bg);
+  border-inline-start: 4px solid var(--flag);
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+}
+.flags b { color: var(--text-primary); }
+code { font-family: ui-monospace, Menlo, monospace; font-size: .9em; direction: ltr; unicode-bidi: isolate; }
+.note { font-size: .9rem; color: var(--text-secondary); margin-top: 8px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>לאן הלך הכסף בסמסטר</h1>
+  <p class="muted" id="range"></p>
+  <p class="demo"><strong>שימו לב:</strong> הנתונים בדף מומצאים, לצורך הדגמה בלבד.</p>
+
+  <section class="card" aria-labelledby="total-h">
+    <h2 id="total-h">סך הכול</h2>
+    <div class="hero">
+      <div class="hero-num" id="total"></div>
+      <div class="stats">
+        <div><span class="muted">הוצאות</span><b id="count"></b></div>
+        <div><span class="muted">ממוצע להוצאה</span><b id="avg"></b></div>
+        <div><span class="muted">ממוצע לשבוע</span><b id="wavg"></b></div>
+      </div>
+    </div>
+    <p class="note" id="total-note"></p>
+  </section>
+
+  <section class="card" aria-labelledby="cat-h">
+    <h2 id="cat-h">לפי קטגוריה</h2>
+    <p class="muted">סכום ההוצאות בכל קטגוריה, מהגדולה לקטנה.</p>
+    <div class="chart" id="cat-chart"></div>
+    <div class="legend" aria-hidden="true">
+      <span><span class="swatch plain"></span>סכום</span>
+      <span><span class="swatch flag"></span><span class="mark">⚠</span> כולל שורות חשודות</span>
+    </div>
+    <details>
+      <summary>הצגה כטבלה</summary>
+      <table id="cat-table"></table>
+    </details>
+  </section>
+
+  <section class="card" aria-labelledby="week-h">
+    <h2 id="week-h">לפי שבוע</h2>
+    <p class="muted">סכום ההוצאות בכל שבוע (ראשון עד שבת). השבוע הראשון מימין.</p>
+    <div class="chart" id="week-chart"></div>
+    <div class="legend" aria-hidden="true">
+      <span><span class="swatch plain"></span>סכום</span>
+      <span><span class="swatch flag"></span><span class="mark">⚠</span> כולל שורות חשודות</span>
+    </div>
+    <p class="note" id="week-note"></p>
+    <details>
+      <summary>הצגה כטבלה</summary>
+      <table id="week-table"></table>
+    </details>
+  </section>
+
+  <section class="card" aria-labelledby="flags-h">
+    <h2 id="flags-h">שורות חשודות</h2>
+    <p class="muted">השורות האלה לא תוקנו. הן נכללות בחישובים כפי שהן בקובץ, ומחכות להחלטה (פירוט בקובץ <code>תיקונים.md</code>).</p>
+    <ul class="flags" id="flags"></ul>
+  </section>
+</main>
+
+<!-- העתק מדויק של הוצאות.csv. הקובץ המקורי לא שונה. -->
+<script type="text/plain" id="csv">תאריך,קטגוריה,סכום,אמצעי
+2026-10-21,אוכל,45,מזומן
+2026-10-21,אוכל,82,כרטיס
+2026-10-21,ספרים וקורסים,156,אפליקציה
+2026-10-21,תחבורה,22,כרטיס
+2026-10-22,אוכל,44,מזומן
+2026-10-22,בית,230,אפליקציה
+2026-10-25,אוכל,91,מזומן
+2026-10-25,בילויים,87,אפליקציה
+2026-10-25,תחבורה,39,מזומן
+2026-10-26,תחבורה,26,מזומן
+2026-10-27,אוכל,68,אפליקציה
+2026-10-27,אוכל,71,אפליקציה
+2026-10-27,בית,56,כרטיס
+2026-10-28,בילויים,35,כרטיס
+2026-10-28,תחבורה,56,מזומן
+2026-10-29,אוכל,49,כרטיס
+2026-10-31,אוכל,81,אפליקציה
+2026-11-02,אוכל,68,מזומן
+2026-11-05,בילויים,48,כרטיס
+2026-11-06,תחבורה,13,כרטיס
+2026-11-06,תחבורה,13,כרטיס
+2026-11-08,אוכל,51,מזומן
+2026-11-08,אוכל,94,כרטיס
+2026-11-09,אוכל,94,מזומן
+2026-11-09,בית,78,אפליקציה
+2026-11-09,ספרים וקורסים,194,מזומן
+2026-11-09,תחבורה,51,מזומן
+2026-11-10,אוכל,21,כרטיס
+2026-11-11,אוכל,62,כרטיס
+2026-11-12,בילויים,131,מזומן
+2026-11-14,אוכל,71,כרטיס
+2026-11-16,תחבורה,12,כרטיס
+2026-11-16,תחבורה,31,מזומן
+2026-11-17,בית,1900,אפליקציה
+2026-11-17,תחבורה,48,מזומן
+2026-11-18,אוכל,71,כרטיס
+2026-11-18,בית,55,כרטיס
+2026-11-19,ספרים וקורסים,198,אפליקציה
+2026-11-20,בית,127,כרטיס
+2026-11-20,תחבורה,39,מזומן
+2026-11-22,אוכל,72,כרטיס
+2062-11-29,תחבורה,25,כרטיס
+2026-11-23,אוכל,37,אפליקציה
+2026-11-23,אוכל,58,כרטיס
+2026-11-24,תחבורה,19,מזומן
+2026-11-26,בילויים,126,כרטיס
+2026-11-27,תחבורה,20,מזומן
+2026-11-28,אוכל,29,אפליקציה
+2026-11-29,אוכל ,47,כרטיס
+2026-11-30,תחבורה,19,כרטיס
+2026-11-30,תחבורה,60,מזומן
+2026-12-02,אוכל,26,אפליקציה
+2026-12-03,אוכל,57,אפליקציה
+2026-12-06,תחבורה,28,מזומן
+2026-12-09,אוכל,86,כרטיס
+2026-12-12,בילויים,101,אפליקציה
+2026-12-13,תחבורה,60,מזומן
+2026-12-15,ספרים וקורסים,46,אפליקציה
+2026-12-17,ספרים וקורסים,55,אפליקציה
+</script>
+
+<script>
+(function () {
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  var nf = new Intl.NumberFormat("he-IL");
+  var ils = function (n) { return nf.format(Math.round(n)) + " ₪"; };
+  var nExp = function (n) { return n === 1 ? "הוצאה אחת" : nf.format(n) + " הוצאות"; };
+  var nSus = function (n) { return n === 1 ? "כולל שורה חשודה" : "כולל " + n + " שורות חשודות"; };
+
+  // קריאת הנתונים כפי שהם. שום ערך לא מתוקן כאן.
+  var lines = document.getElementById("csv").textContent.split("\n").filter(function (l) { return l !== ""; });
+  var rows = lines.slice(1).map(function (l, i) {
+    var p = l.split(",");
+    return { line: i + 2, raw: l, date: p[0], cat: p[1], amount: Number(p[2]), method: p[3], flags: [] };
+  });
+
+  // --- זיהוי שורות חשודות (סימון בלבד) ---
+  var groups = {};
+  rows.forEach(function (r) { (groups[r.raw] = groups[r.raw] || []).push(r); });
+  Object.keys(groups).forEach(function (k) {
+    var g = groups[k];
+    if (g.length > 1) g.forEach(function (r) { r.flags.push("dup"); r.dupLines = g.map(function (x) { return x.line; }); });
+  });
+  var sorted = rows.map(function (r) { return r.amount; }).sort(function (a, b) { return a - b; });
+  var median = sorted[Math.floor(sorted.length / 2)];
+  function parse(d) { var p = d.split("-"); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])); }
+  function realDate(d) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;
+    return parse(d).toISOString().slice(0, 10) === d;
+  }
+  rows.forEach(function (r) {
+    if (r.amount > median * 10) r.flags.push("outlier");
+    if (r.cat !== r.cat.trim()) r.flags.push("space");
+    if (!realDate(r.date) || r.date.slice(0, 4) !== "2026") r.flags.push("date");
+  });
+
+  var validDate = function (r) { return r.flags.indexOf("date") === -1; };
+  var total = rows.reduce(function (s, r) { return s + r.amount; }, 0);
+
+  // --- שבועות: ראשון עד שבת ---
+  function weekStart(d) { var t = parse(d); t.setUTCDate(t.getUTCDate() - t.getUTCDay()); return t; }
+  function dm(t) { return t.getUTCDate() + "." + (t.getUTCMonth() + 1); }
+  var dated = rows.filter(validDate);
+  var firstDate = dated.reduce(function (m, r) { return r.date < m ? r.date : m; }, "9999");
+  var lastDate = dated.reduce(function (m, r) { return r.date > m ? r.date : m; }, "0000");
+  var first = weekStart(firstDate), last = weekStart(lastDate);
+  var weeks = [];
+  for (var t = new Date(first); t <= last; t.setUTCDate(t.getUTCDate() + 7)) {
+    var end = new Date(t); end.setUTCDate(end.getUTCDate() + 6);
+    weeks.push({ label: dm(t) + "–" + dm(end), sum: 0, n: 0, sus: 0 });
+  }
+  dated.forEach(function (r) {
+    var w = weeks[Math.round((weekStart(r.date) - first) / 864e5 / 7)];
+    w.sum += r.amount; w.n++;
+    if (r.flags.length) w.sus++;
+  });
+  var weekSum = weeks.reduce(function (s, w) { return s + w.sum; }, 0);
+
+  // --- קטגוריות: מקובצות לפי הטקסט המדויק בקובץ ---
+  var cats = {};
+  rows.forEach(function (r) {
+    var c = cats[r.cat] || (cats[r.cat] = { key: r.cat, sum: 0, n: 0, sus: 0 });
+    c.sum += r.amount; c.n++;
+    if (r.flags.length) c.sus++;
+  });
+  var catList = Object.keys(cats).map(function (k) { return cats[k]; }).sort(function (a, b) { return b.sum - a.sum; });
+  // ␣ מוצג לעין; לקורא מסך נאמר במילים
+  var catLabel = function (k) { return k === k.trim() ? k : k.trim() + "␣"; };
+  var catSpoken = function (k) { return k === k.trim() ? k : k.trim() + " (עם רווח מיותר)"; };
+  var pct = function (v) { return Math.round(v / total * 100) + "%"; };
+
+  // --- סך הכול ---
+  document.getElementById("range").textContent =
+    "הוצאות מ-" + dm(parse(firstDate)) + " עד " + dm(parse(lastDate)) + "." + lastDate.slice(0, 4);
+  document.getElementById("total").textContent = ils(total);
+  document.getElementById("count").textContent = nf.format(rows.length);
+  document.getElementById("avg").textContent = ils(total / rows.length);
+  document.getElementById("wavg").textContent = ils(weekSum / weeks.length);
+  var out = rows.filter(function (r) { return r.flags.indexOf("outlier") !== -1; });
+  var outSum = out.reduce(function (s, r) { return s + r.amount; }, 0);
+  var undated = rows.filter(function (r) { return !validDate(r); });
+  var note = "הסכום כולל את כל השורות בקובץ, גם החשודות. ";
+  if (out.length === 1) note += "הוצאה חריגה אחת של " + ils(outSum) + " היא " + pct(outSum) + " מהסכום; בלעדיה הסך הוא " + ils(total - outSum) + ".";
+  else if (out.length > 1) note += out.length + " הוצאות חריגות, בסך " + ils(outSum) + ", הן " + pct(outSum) + " מהסכום; בלעדיהן הסך הוא " + ils(total - outSum) + ".";
+  if (undated.length) note += " הממוצע לשבוע לא כולל " + (undated.length === 1 ? "שורה אחת" : undated.length + " שורות") + " עם תאריך מחוץ לסמסטר.";
+  document.getElementById("total-note").textContent = note;
+
+  // --- כלים לגרפים ---
+  function el(name, attrs, parent) {
+    var e = document.createElementNS(NS, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function txt(parent, attrs, s) {
+    attrs["aria-hidden"] = "true";
+    var e = el("text", attrs, parent); e.textContent = s; return e;
+  }
+  // פסים בהירים על כחול: ניגודיות פס-רווח כ-4:1, ולא רק צבע (יש גם ⚠)
+  function hatch(svg, id) {
+    var d = el("defs", {}, svg);
+    var p = el("pattern", { id: id, width: 6, height: 6, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, d);
+    el("rect", { width: 6, height: 6, style: "fill: var(--series-1)" }, p);
+    el("rect", { width: 2, height: 6, style: "fill: var(--surface-1)" }, p);
+  }
+  function niceStep(v) {
+    var p = Math.pow(10, Math.floor(Math.log10(v))), m = v / p;
+    return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p;
+  }
+  // מלבן עם פינות מעוגלות רק בקצה הנתון
+  function barPath(x, y, w, h, end) {
+    var r = Math.min(4, w / 2, h / 2);
+    if (end === "top")
+      return "M" + x + "," + (y + h) + "V" + (y + r) + "Q" + x + "," + y + " " + (x + r) + "," + y +
+        "H" + (x + w - r) + "Q" + (x + w) + "," + y + " " + (x + w) + "," + (y + r) + "V" + (y + h) + "Z";
+    // end === "left" (מימין לשמאל: הבסיס מימין)
+    return "M" + (x + w) + "," + y + "H" + (x + r) + "Q" + x + "," + y + " " + x + "," + (y + r) +
+      "V" + (y + h - r) + "Q" + x + "," + (y + h) + " " + (x + r) + "," + (y + h) + "H" + (x + w) + "Z";
+  }
+
+  var openTip = null;
+  function makeTip(box) {
+    var tb = document.createElement("div");
+    tb.className = "tip"; tb.setAttribute("aria-hidden", "true");
+    box.appendChild(tb);
+    return tb;
+  }
+  function bindTip(hit, box, tb, text) {
+    function show() {
+      tb.textContent = text;
+      tb.classList.add("show");
+      openTip = tb;
+      var b = hit.getBoundingClientRect(), c = box.getBoundingClientRect();
+      var w = tb.offsetWidth;
+      var x = Math.max(0, Math.min(c.width - w, b.left - c.left + b.width / 2 - w / 2));
+      tb.style.left = x + "px";
+      tb.style.top = (b.top - c.top - tb.offsetHeight - 6) + "px";
+    }
+    function hide() { tb.classList.remove("show"); }
+    hit.addEventListener("mouseenter", show);
+    hit.addEventListener("mouseleave", hide);
+    hit.addEventListener("focus", show);
+    hit.addEventListener("blur", hide);
+    hit.addEventListener("click", show);
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && openTip) openTip.classList.remove("show");
+  });
+
+  // גרף קטגוריות: עמודות אופקיות, הבסיס בצד ימין, התוויות מיושרות לימין
+  function drawCats() {
+    var box = document.getElementById("cat-chart");
+    box.textContent = "";
+    var W = box.clientWidth, labelW = 110, valW = 90, rowH = 36, barH = 22;
+    var H = catList.length * rowH;
+    var svg = el("svg", { width: W, height: H, role: "group", "aria-labelledby": "cat-h" }, box);
+    hatch(svg, "hatch-cat");
+    var plotW = Math.max(40, W - labelW - valW), max = catList[0].sum, tb = makeTip(box);
+    el("line", { x1: W - labelW, x2: W - labelW, y1: 0, y2: H, "class": "axis", "aria-hidden": "true" }, svg);
+    catList.forEach(function (c, i) {
+      var y = i * rowH + (rowH - barH) / 2, cy = y + barH / 2 + 4;
+      var w = Math.max(2, c.sum / max * plotW), x = W - labelW - w;
+      txt(svg, { x: W - 4, y: cy, "text-anchor": "end", direction: "rtl" }, catLabel(c.key));
+      var desc = catSpoken(c.key) + ": " + ils(c.sum) + ", " + nExp(c.n) + ", " + pct(c.sum) + (c.sus ? ", " + nSus(c.sus) : "");
+      var hit = el("rect", { x: 0, y: i * rowH, width: W, height: rowH, "class": "hit", tabindex: 0, role: "img", "aria-label": desc }, svg);
+      el("path", { d: barPath(x, y, w, barH, "left"), "class": "bar" + (c.sus ? " flagged" : ""), "aria-hidden": "true",
+        style: c.sus ? "fill: url(#hatch-cat)" : "" }, svg);
+      var v = txt(svg, { x: x - 8, y: cy, "text-anchor": "end", "class": "val" }, ils(c.sum));
+      if (c.sus) txt(svg, { x: x - 8 - v.getComputedTextLength() - 6, y: cy, "text-anchor": "end", "class": "mark" }, "⚠");
+      bindTip(hit, box, tb, desc);
+    });
+  }
+
+  // גרף שבועי: עמודות אנכיות. הזמן זורם מימין לשמאל, כמו הטקסט.
+  function drawWeeks() {
+    var box = document.getElementById("week-chart");
+    box.textContent = "";
+    var W = box.clientWidth, narrow = W < 520;
+    var H = narrow ? 300 : 280, top = 24, bottom = narrow ? 58 : 36, axisW = 52;
+    var plotH = H - top - bottom, plotW = W - axisW;
+    var peakSum = Math.max.apply(null, weeks.map(function (w) { return w.sum; }));
+    var step = niceStep(peakSum / 4), ticks = Math.ceil(peakSum / step), max = step * ticks;
+    var svg = el("svg", { width: W, height: H, role: "group", "aria-labelledby": "week-h" }, box);
+    hatch(svg, "hatch-week");
+    var tb = makeTip(box);
+    for (var g = 0; g <= ticks; g++) {
+      var gy = top + plotH - g / ticks * plotH;
+      el("line", { x1: 0, x2: plotW, y1: gy, y2: gy, "class": g === 0 ? "axis" : "grid", "aria-hidden": "true" }, svg);
+      txt(svg, { x: W - 2, y: gy + 4, "text-anchor": "end" }, nf.format(step * g));
+    }
+    var slot = plotW / weeks.length, bw = Math.min(44, slot * 0.6);
+    var peak = weeks.reduce(function (m, w) { return w.sum > m.sum ? w : m; }, weeks[0]);
+    weeks.forEach(function (w, i) {
+      var cx = plotW - (i + 0.5) * slot;
+      var h = Math.max(w.sum ? 2 : 0, w.sum / max * plotH), y = top + plotH - h;
+      var desc = "שבוע " + w.label + ": " + ils(w.sum) + ", " + nExp(w.n) + (w.sus ? ", " + nSus(w.sus) : "");
+      var hit = el("rect", { x: cx - slot / 2, y: 0, width: slot, height: H, "class": "hit", tabindex: 0, role: "img", "aria-label": desc }, svg);
+      if (h) el("path", { d: barPath(cx - bw / 2, y, bw, h, "top"), "class": "bar" + (w.sus ? " flagged" : ""), "aria-hidden": "true",
+        style: w.sus ? "fill: url(#hatch-week)" : "" }, svg);
+      // תווית ישירה רק לשבוע הגבוה; ⚠ מעל כל שבוע עם שורה חשודה
+      var above = y - 6;
+      if (w === peak) { txt(svg, { x: cx, y: above, "text-anchor": "middle", "class": "val" }, ils(w.sum)); }
+      if (w.sus) txt(svg, w === peak ? { x: cx + bw / 2 + 4, y: y + 14, "text-anchor": "start", "class": "mark" } :
+        { x: cx, y: above, "text-anchor": "middle", "class": "mark" }, "⚠");
+      // תאריך התחלה וסיום בשתי שורות כשצר
+      var parts = w.label.split("–");
+      if (narrow) {
+        txt(svg, { x: cx, y: H - bottom + 18, "text-anchor": "middle" }, parts[0]);
+        txt(svg, { x: cx, y: H - bottom + 34, "text-anchor": "middle" }, "עד " + parts[1]);
+      } else {
+        txt(svg, { x: cx, y: H - bottom + 20, "text-anchor": "middle", direction: "rtl" }, w.label);
+      }
+      bindTip(hit, box, tb, desc);
+    });
+  }
+
+  function draw() { drawCats(); drawWeeks(); }
+  draw();
+  var lastW = 0, pending;
+  window.addEventListener("resize", function () {
+    clearTimeout(pending);
+    pending = setTimeout(function () {
+      var w = document.getElementById("cat-chart").clientWidth;
+      if (w !== lastW) { lastW = w; draw(); }
+    }, 100);
+  });
+  lastW = document.getElementById("cat-chart").clientWidth;
+
+  // --- טבלאות ---
+  function table(id, caption, head, body, foot) {
+    var tbl = document.getElementById(id);
+    var cap = document.createElement("caption");
+    cap.className = "muted"; cap.style.textAlign = "start"; cap.textContent = caption;
+    tbl.appendChild(cap);
+    var sec = function (tag, data, hdr) {
+      var s = document.createElement(tag);
+      data.forEach(function (row) {
+        var tr = document.createElement("tr");
+        row.forEach(function (v, j) {
+          var cell = document.createElement(hdr || j === 0 ? "th" : "td");
+          if (hdr) cell.scope = "col"; else if (j === 0) cell.scope = "row";
+          if (j > 0) cell.className = "num";
+          cell.textContent = v; tr.appendChild(cell);
+        });
+        s.appendChild(tr);
+      });
+      tbl.appendChild(s);
+    };
+    sec("thead", [head], true);
+    sec("tbody", body);
+    if (foot) sec("tfoot", [foot]);
+  }
+  table("cat-table", "לפי קטגוריה", ["קטגוריה", "מספר הוצאות", "סכום", "אחוז"],
+    catList.map(function (c) { return [catLabel(c.key) + (c.sus ? " (" + nSus(c.sus) + ")" : ""), nf.format(c.n), ils(c.sum), pct(c.sum)]; }),
+    ["סך הכול", nf.format(rows.length), ils(total), "100% (אחרי עיגול)"]);
+  table("week-table", "לפי שבוע", ["שבוע", "מספר הוצאות", "סכום"],
+    weeks.map(function (w) { return [w.label + (w.sus ? " (" + nSus(w.sus) + ")" : ""), nf.format(w.n), ils(w.sum)]; }),
+    ["סך השבועות", nf.format(dated.length), ils(weekSum)]);
+
+  var wn = "סכום כל השבועות: " + ils(weekSum) + ".";
+  if (undated.length) {
+    var one = undated.length === 1;
+    wn += " " + (one ? "שורה אחת" : undated.length + " שורות") + " עם תאריך מחוץ לסמסטר (" +
+      undated.map(function (r) { return "שורה " + r.line + ", " + r.date + ", " + ils(r.amount); }).join("; ") +
+      (one ? ") לא שובצה" : ") לא שובצו") + " באף שבוע, ולכן הסכום כאן נמוך ב-" + ils(total - weekSum) + " מסך הכול.";
+  }
+  document.getElementById("week-note").textContent = wn;
+
+  // --- רשימת השורות החשודות ---
+  var reasons = {
+    dup: function (r) { return "כפילות: " + r.dupLines.length + " שורות זהות לגמרי."; },
+    outlier: function () { return "חריגה: יותר מפי 10 מההוצאה החציונית (" + ils(median) + ")."; },
+    space: function () { return "רווח מיותר אחרי שם הקטגוריה, ולכן היא נספרת בנפרד."; },
+    date: function () { return "תאריך מחוץ לסמסטר. אולי טעות הקלדה."; }
+  };
+  function joinHe(a) { return a.length < 2 ? String(a[0]) : a.slice(0, -1).join(", ") + " ו-" + a[a.length - 1]; }
+  var ul = document.getElementById("flags");
+  var shownDup = {};
+  rows.filter(function (r) { return r.flags.length; }).forEach(function (r) {
+    var isDup = r.flags.indexOf("dup") !== -1;
+    if (isDup) { if (shownDup[r.raw]) return; shownDup[r.raw] = true; }
+    var li = document.createElement("li");
+    var b = document.createElement("b");
+    b.textContent = (isDup ? "שורות " + joinHe(r.dupLines) : "שורה " + r.line) + ": ";
+    var c = document.createElement("code");
+    c.dir = "ltr";
+    // סימן LRM אחרי כל פסיק, כדי שסדר השדות לא יתהפך
+    c.textContent = r.raw.replace(/,/g, ",‎");
+    li.appendChild(b); li.appendChild(c);
+    li.appendChild(document.createElement("br"));
+    li.appendChild(document.createTextNode(r.flags.map(function (f) { return reasons[f](r); }).join(" ")));
+    ul.appendChild(li);
+  });
+})();
+</script>
+</body>
+</html>

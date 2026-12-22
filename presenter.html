@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>חלון מרצה · קלוד למתקדמים</title>
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/deck.css?v=7"><link rel="stylesheet" href="assets/light.css?v=7">
+<style>
+  html,body{overflow:auto}
+  .pv{display:grid;grid-template-columns:1.4fr 1fr;gap:24px;padding:24px;min-height:100vh}
+  .pv h1{font-size:34px;margin:6px 0 18px}
+  .box{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:20px 24px}
+  .notes-body p{font-size:24px;line-height:1.5;margin:0 0 14px;color:var(--ink)}
+  .meta{font-size:18px;color:var(--muted)}
+  .big{font-size:64px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+  .ctrl{display:flex;gap:12px;margin-top:16px;flex-wrap:wrap}
+  .ctrl .btn{font-size:22px}
+  .plan{list-style:none;padding:0;margin:0;font-size:18px}
+  .plan li{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)}
+  .plan li.cur{font-weight:700;color:var(--accent-text)}
+  .late{color:var(--bad);font-weight:700}.early{color:var(--ok);font-weight:700}
+  .wait{padding:40px;font-size:22px}
+  #cur{color:#fff;font-size:34px;margin:6px 0 14px}
+  .meta{color:#c9d6e3}
+  #next{color:#f4bf36}
+  .box .meta{color:#5d6f80}
+  #cur{color:var(--ink)}.meta{color:var(--muted)}#next{color:#075a9a}
+</style>
+</head>
+<body>
+<div class="pv">
+  <div>
+    <p class="meta" id="pos">ממתין למצגת… פתחו את index.html בחלון אחר.</p>
+    <h1 id="cur">—</h1>
+    <div class="box notes-body" id="notes" aria-live="polite"></div>
+    <div class="ctrl">
+      <button class="btn" id="b-prev">→ הקודם</button>
+      <button class="btn primary" id="b-next">הבא ←</button>
+    </div>
+    <p class="meta" style="margin-top:20px">הבא: <strong id="next">—</strong></p>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:18px">
+    <div class="box"><p class="meta">זמן מתחילת ההרצאה</p><div class="big" id="elapsed">00:00</div><p class="meta" id="status"></p>
+      <div class="ctrl"><button class="btn" id="b-start">התחלת שעון</button><button class="btn" id="b-reset">איפוס</button></div></div>
+    <div class="box"><p class="meta">התכנון (<span id="plan-total"></span> דקות)</p><ul class="plan" id="plan"></ul></div>
+  </div>
+</div>
+<script src="assets/presenter.js?v=7"></script>
+</body>
+</html>
