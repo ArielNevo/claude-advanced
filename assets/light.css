@@ -131,3 +131,19 @@ html,body,.deck{background:#dfe8f2}
 .cover.lt{padding-bottom:230px}.cover.lt .sub{max-width:700px}
 .narr.corner{margin-left:22px}
 .qr{display:flex;align-items:center;gap:26px;margin-top:26px;color:var(--ink,#0a1628);text-decoration:none;font-size:25px;line-height:1.4}.qr img{border-radius:18px;box-shadow:0 10px 26px rgba(10,22,40,.12)}.qr b{display:block;font-size:31px;margin-bottom:4px}.qr bdi{color:#075a9a;display:block;text-align:right}
+
+/* v2: showcase, timeline, platform map */
+.show img{height:auto;aspect-ratio:16/9;object-fit:cover;object-position:top;box-shadow:0 22px 50px -34px rgba(10,22,40,.6)}.show figcaption{margin:14px 0 2px;font-family:var(--head);font-weight:400;font-size:34px}.show p{font-size:25px;margin:0}.show a{display:block}
+#tl{display:flex;flex-direction:column;gap:26px;flex:1;min-height:0;justify-content:center}#tl .seg{align-self:flex-start;margin:0}
+.tlrow{display:flex;gap:18px}.tlb{flex:1;background:#fff;border:2px solid var(--line);border-radius:20px;padding:22px 12px 18px;cursor:pointer;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.tlb svg{width:66px;height:66px;padding:14px;border-radius:50%;background:var(--k);color:#fff}.tlb b{font-family:var(--head);font-weight:400;font-size:29px;line-height:1.15}.tlb small{font-size:22px;color:var(--muted)}
+.tlb[aria-pressed=true]{border-color:var(--k);background:color-mix(in srgb,var(--k) 10%,#fff)}.tlout{min-height:215px}
+.maptabs{display:flex;flex-direction:column;flex:1;min-height:0}.maptabs .tabs.seg{display:flex;flex:none;align-self:flex-start;margin-bottom:2px}.maptabs .panes>table.on{display:table}
+.tbl.tools{font-size:23px;border-spacing:0 6px}.tbl.tools td,.tbl.tools th{padding-block:9px}.maptabs .tbl.tools td,.maptabs .tbl.tools th{padding-block:5px}
+#s-manager .opt2{cursor:default}#s-manager .bignum{font-size:130px;line-height:1}
+#s-team .stack3 div,#s-connect .stack3 div{font-size:23px}#s-connect .flow3{margin:auto 0}
+#s-projects .paper{min-height:430px}#s-projects ol{margin:0 0 14px;padding-inline-start:34px}#s-projects ol li{margin:6px 0}
+#s-studies .bignum{font-size:62px;white-space:nowrap}
+.narr .pose{max-width:none}
+.maptabs .tbl{font-size:24px!important;border-spacing:0 4px!important}.maptabs .tbl tbody th{font-size:25px}.maptabs .tbl tbody th small{display:inline-block;margin-inline-start:10px}.maptabs .tbl.tools td,.maptabs .tbl.tools th{padding-block:8px!important}#s-tools h2{margin-bottom:12px}
+#s-same .two img{height:auto;aspect-ratio:1400/811}

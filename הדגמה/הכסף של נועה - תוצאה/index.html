@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>הכסף של נועה</title>
+<style>
+:root{
+  color-scheme:light;
+  --plane:#f4f6f3; --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --grid:#e1e0d9; --axis:#a9a89f;
+  --main:#2a78d6; --base:#77756f; --bad:#b92f2f; --badwash:#d03b3b14; --good:#006300; --line:#dcdcd3; --focus:#184f95;
+}
+@media (prefers-color-scheme:dark){:root{
+  color-scheme:dark;
+  --plane:#0d0d0d; --surface:#1a1a19; --ink:#f0efec; --ink2:#c3c2b7; --grid:#2c2c2a; --axis:#5a5a55;
+  --main:#3987e5; --base:#a3a199; --bad:#f08a8a; --badwash:#d03b3b2b; --good:#4cc94c; --line:#33332f; --focus:#86b6ef;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--plane);color:var(--ink);font:1.0625rem/1.6 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+main,header,footer{max-width:58rem;margin-inline:auto;padding-inline:1rem}
+header{padding-block:2rem .5rem}
+h1{font-size:2rem;line-height:1.2;margin:0 0 .5rem}
+h2{font-size:1.4rem;line-height:1.3;margin:0 0 .5rem}
+h3{font-size:1.0625rem;margin:1.75rem 0 .5rem}
+p{margin:0 0 .75rem;max-width:44rem}
+.note{color:var(--ink2);font-size:.9375rem}
+.fiction{border:1px solid var(--axis);border-radius:.4rem;padding:.4rem .75rem;display:inline-block;font-size:.9375rem}
+section{background:var(--surface);border:1px solid var(--line);border-radius:.75rem;padding:1.5rem;margin-block:1.25rem}
+.answer{font-size:1.1875rem;line-height:1.5}
+.n{white-space:nowrap}
+.neg{color:var(--bad);font-weight:600}
+nav ul{list-style:none;padding:0;margin:1rem 0 0;display:grid;gap:.25rem}
+nav a{display:block;padding:.6rem 0;border-top:1px solid var(--line);color:inherit;text-decoration:none}
+nav a strong{display:block;text-decoration:underline;text-underline-offset:.2em}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,.scroll:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:.25rem}
+
+.bars{list-style:none;margin:1rem 0;padding:0;display:grid;gap:.7rem}
+.bars li{display:grid;grid-template-columns:minmax(0,13rem) minmax(0,1fr) 7rem;gap:.75rem;align-items:center}
+.bars small{display:block;color:var(--ink2);font-size:.875rem;line-height:1.35}
+.track{height:1.1rem;border-inline-start:1px solid var(--axis)}
+.fill{height:100%;background:var(--main);border-radius:4px 0 0 4px;min-width:2px}
+.val{text-align:end;font-variant-numeric:tabular-nums}
+
+.flags{list-style:none;margin:0;padding:0}
+.flags li{border-top:1px solid var(--line);padding-block:.9rem;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.1rem 1rem}
+.flags span small{display:block;color:var(--ink2);font-size:.875rem}
+.flags li>span{text-align:end}
+.flags b{font-size:1.0625rem}
+.flags p{grid-column:1/-1;margin:0}
+.flags .ask{font-weight:600}
+
+table{border-collapse:collapse;width:100%;font-size:.9375rem}
+caption{text-align:start;color:var(--ink2);padding-bottom:.4rem}
+th,td{text-align:start;padding:.45rem .5rem;border-bottom:1px solid var(--line);vertical-align:top}
+td.num,th.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+details{margin-top:1rem}
+summary{cursor:pointer;padding-block:.6rem;font-weight:600}
+
+.chart{position:relative;margin-block:1rem .25rem}
+.chart svg{display:block;width:100%;direction:ltr;touch-action:pan-y}
+.chart text{font:.8125rem system-ui,-apple-system,"Segoe UI",Arial,sans-serif;fill:var(--ink2)}
+.chart text.strong{paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round;fill:var(--ink);font-weight:600}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--surface);font-size:.875rem;line-height:1.4;padding:.35rem .6rem;border-radius:.35rem;width:11.5rem}
+.legend{display:flex;flex-wrap:wrap;gap:.25rem 1.25rem;font-size:.9375rem;color:var(--ink2)}
+.legend i{display:inline-block;width:1.6rem;border-top:3px solid;vertical-align:middle;margin-inline-end:.4rem}
+
+.controls{display:grid;grid-template-columns:minmax(0,1fr);gap:1.25rem;margin-block:1rem}
+.controls label{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 1rem;font-weight:600}
+.controls input{width:100%;height:2.75rem;margin:0;accent-color:var(--main);cursor:pointer}
+.controls .note{margin:0}
+.buttons{display:flex;flex-wrap:wrap;gap:.5rem}
+button{font:inherit;min-height:2.75rem;padding:.4rem 1rem;border:1px solid var(--axis);border-radius:.4rem;background:transparent;color:var(--ink);cursor:pointer}
+button:hover{background:var(--grid)}
+.result{border-block:2px solid var(--ink);padding-block:.75rem;margin-block:1rem;font-size:1.1875rem}
+.result p{margin:0}
+.result p+p{font-size:.9375rem;color:var(--ink2)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+footer{padding-block:.5rem 3rem}
+@media (max-width:40rem){
+  h1{font-size:1.7rem}
+  section{padding:1.1rem 1rem}
+  .result{position:sticky;top:0;z-index:1;background:var(--surface);margin-inline:-1rem;padding-inline:1rem}
+  .bars li{grid-template-columns:minmax(0,1fr) auto;gap:.2rem .75rem}
+  .track{grid-column:1/-1;grid-row:2}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>הכסף של נועה</h1>
+  <p class="fiction">נועה היא דמות מומצאת, וכל הנתונים בדף מומצאים.</p>
+  <p class="note">הנתונים: עו"ש 18.10–20.12.2026, אשראי 19.10–19.12.2026. התחזית נמשכת עד סוף הסמסטר, 28.2.2027.</p>
+  <noscript><p>הדף מחשב את הסכומים בדפדפן, ולכן צריך להפעיל JavaScript כדי לראות אותם.</p></noscript>
+  <nav aria-label="ארבע התשובות בקצרה"><ul>
+    <li><a href="#q1"><strong>כמה באמת הוצאתי?</strong> <span data-v="total"></span> בחודשיים, בלי הפיקדון ובלי החיסכון.</a></li>
+    <li><a href="#q2"><strong>על מה אני משלמת בלי לשים לב?</strong> <span data-v="fixed"></span> בחודש על מנויים ועמלה, ועוד כמה חיובים שכדאי לבדוק.</a></li>
+    <li><a href="#q3"><strong>אגיע לסוף הסמסטר בלי מינוס?</strong> לא. בקצב הממוצע שלך תהיי ב-28.2 במינוס של בערך <span data-v="endAbs"></span>.</a></li>
+    <li><a href="#q4"><strong>ואם השכירות תעלה או אעבוד פחות?</strong> המינוס יגדל. אפשר להזיז את המחוונים ולראות בכמה.</a></li>
+  </ul></nav>
+</header>
+
+<main>
+<section id="q1" aria-labelledby="h1q">
+  <h2 id="h1q">1. כמה באמת הוצאתי ועל מה?</h2>
+  <p class="answer">הוצאת <strong data-v="total"></strong>. שכר דירה ושכר לימוד הם <span data-v="bigShare"></span> מזה.</p>
+  <ul class="bars" id="bars"></ul>
+  <h3>למה זה לא הסכום שרואים בעו"ש</h3>
+  <p>מהעו"ש יצאו <span data-v="oshOut"></span>. מתוכם <span data-v="cardBills"></span> הם שני חיובי אשראי, שהם רק סיכום של קניות שכבר מופיעות בקובץ האשראי. ספרתי את הקניות עצמן ולא את החיוב.</p>
+  <p>לא ספרתי כהוצאה את הפיקדון (<span data-v="deposit"></span>) ואת ההעברה לחיסכון (<span data-v="saving"></span>), כי זה עדיין כסף שלך. הפיקדון שולם יחד עם השכירות הראשונה (<span class="n">3,800 ₪</span>), והנחתי שמחצית היא שכירות. הנעליים שהחזרת (<span data-v="shoes"></span>) מתקזזות לאפס.</p>
+  <p><strong>שימי לב ליתרה:</strong> ב-20.12 היו בעו"ש <span data-v="bal"></span>, אבל על דצמבר כבר הצטברו באשראי <span data-v="decCard"></span> שיירדו ב-10.1 (אחרי הזיכוי על הנעליים).</p>
+  <details><summary>פירוט לפי בית עסק</summary>
+    <div class="scroll" tabindex="0" role="region" aria-label="טבלת פירוט לפי בית עסק"><table id="merch"></table></div>
+  </details>
+</section>
+
+<section id="q2" aria-labelledby="h2q">
+  <h2 id="h2q">2. על מה אני משלמת בלי לשים לב?</h2>
+  <p class="answer">בכל חודש יורדים <strong data-v="fixed"></strong> על ארבעה מנויים ועמלת בנק. מצאתי גם חיובים שנראים חריגים.</p>
+  <p class="note">אלה סימונים ולא מסקנות. לא ביטלתי ולא מחקתי כלום, וכל הסכומים עדיין כלולים בחישובים.</p>
+  <ul class="flags" id="flags"></ul>
+</section>
+
+<section id="q3" aria-labelledby="h3q">
+  <h2 id="h3q">3. האם אגיע לסוף הסמסטר בלי מינוס?</h2>
+  <p class="answer">לא. המינוס מתחיל כבר <strong>ב-1.1</strong>, כשיורד שכר הדירה. ב-28.2 תהיי במינוס של בערך <strong data-v="endAbs"></strong>, והנקודה הנמוכה בדרך היא <span data-v="low"></span> ב-<span data-v="lowD"></span>.</p>
+  <div class="chart" id="c1"></div>
+  <div class="legend"><span><i style="border-color:var(--main)"></i>יתרה בפועל</span><span><i style="border-color:var(--main);border-top-style:dashed"></i>תחזית</span></div>
+  <p class="note">כבר היית במינוס בדצמבר: בין 3.12 ל-9.12, ושוב בין 10.12 ל-20.12, עד <span data-v="pastLow"></span>.</p>
+  <h3>כמה חסר</h3>
+  <p>כדי לסיים עם <span class="n">1,000 ₪</span> כמו שרצית חסרים בערך <strong data-v="gap"></strong>. כדי לא לרדת מתחת ל-<span class="n">1,000 ₪</span> אף יום בדרך חסרים <span data-v="gapLow"></span> עד 15.2, מהם <span data-v="gapJan"></span> כבר עד 3.1.</p>
+  <p>צמצום בקניות לבדו לא יספיק: גם אם לא תוציאי באשראי אפילו שקל מ-20.12 והלאה, כולל המנויים, תסיימי במינוס של <span data-v="zeroEnd"></span>.</p>
+  <div class="scroll" tabindex="0" role="region" aria-label="טבלת מקורות אפשריים לצמצום הפער"><table id="levers"></table></div>
+  <h3>ההנחות של התחזית</h3>
+  <ul id="assume"></ul>
+  <p><strong>מה מחכה אחרי 28.2:</strong> עד 10.3 יירדו עוד בערך <span data-v="after"></span> (שכירות, עמלה וחיוב האשראי של פברואר), ובמרץ לא תהיה משכורת.</p>
+  <details><summary>כל התנועות בתחזית</summary>
+    <div class="scroll" tabindex="0" role="region" aria-label="טבלת תנועות בתחזית"><table id="events"></table></div>
+  </details>
+</section>
+
+<section id="q4" aria-labelledby="h4q">
+  <h2 id="h4q">4. מה קורה אם שכר הדירה יעלה, ואם אעבוד פחות?</h2>
+  <p class="answer">העלאה של <span class="n">300 ₪</span> מ-1.2 תגדיל את המינוס בסוף הסמסטר ב-<span class="n">300 ₪</span> בלבד, כי היא חלה על תשלום אחד. ירידה לחצי מהעבודה בינואר תעלה לך <span data-v="halfWork"></span>.</p>
+  <div class="result"><p id="res"></p><p id="resMore"></p></div>
+  <p class="sr" id="live" role="status"></p>
+  <div class="controls">
+    <div>
+      <label for="rent"><span>העלאה בשכר הדירה מ-1.2</span><output id="rentO" for="rent" aria-live="off"></output></label>
+      <input type="range" id="rent" min="0" max="600" step="50" value="0" aria-describedby="rentN">
+      <p class="note" id="rentN">בעל הדירה דיבר על <span class="n">300 ₪</span>.</p>
+    </div>
+    <div>
+      <label for="work"><span>כמה פחות אעבוד בינואר</span><output id="workO" for="work" aria-live="off"></output></label>
+      <input type="range" id="work" min="0" max="100" step="5" value="0" aria-describedby="workN">
+      <p class="note" id="workN">משפיע על המשכורת של פברואר. המשכורת של ינואר היא על דצמבר, שכמעט נגמר.</p>
+    </div>
+    <div>
+      <label for="pace"><span>קניות יומיומיות באשראי</span><output id="paceO" for="pace" aria-live="off"></output></label>
+      <input type="range" id="pace" min="0" max="125" step="5" value="100" aria-describedby="paceN">
+      <p class="note" id="paceN">100% הוא הממוצע שלך עד היום. בדצמבר קנית בקצב של כ-121%. המנויים לא משתנים כאן.</p>
+    </div>
+    <div class="buttons">
+      <button type="button" id="landlord">שכירות +300 ₪, וחצי מהעבודה</button>
+      <button type="button" id="reset">חזרה לתחזית הרגילה</button>
+    </div>
+  </div>
+  <div class="chart" id="c2"></div>
+  <div class="legend"><span><i style="border-color:var(--main)"></i>לפי המחוונים</span><span><i style="border-color:var(--base);border-top-style:dashed"></i>התחזית הרגילה</span></div>
+  <div class="scroll" tabindex="0" role="region" aria-label="טבלת השוואת תרחישים" style="margin-top:1rem"><table id="scen"></table></div>
+</section>
+</main>
+<footer><p class="note">הדף מציג חישובים מתוך הקבצים ואינו ייעוץ פיננסי. אין בו המלצות השקעה.</p></footer>
+
+<script>
+/* הנתונים כפי שהם בקובצי המקור */
+const CARD=`2026-10-19,TUNEBOX MUSIC,23.9
+2026-10-19,פיצה בלילה,68.8
+2026-10-20,FITZONE חדר כושר,149
+2026-10-20,סופר השכונה,176.4
+2026-10-20,רב-קו טעינה,32.9
+2026-10-21,קפה הספרייה,29.3
+2026-10-21,בית הדפוס,44.6
+2026-10-22,STREAMLY PREMIUM,54.9
+2026-10-22,פיצה בלילה,57.7
+2026-10-24,סופר השכונה,92.5
+2026-10-25,בר הסטודנט,126.3
+2026-10-25,ספרי האקדמיה,312
+2026-10-26,סופר השכונה,147.6
+2026-10-28,בר הסטודנט,90.6
+2026-10-29,סופר השכונה,61.2
+2026-10-29,קפה הספרייה,27.5
+2026-10-30,בר הסטודנט,81.0
+2026-10-31,סופר השכונה,202.6
+2026-11-01,בר הסטודנט,77.7
+2026-11-02,STREAMLY STUDENT,27.9
+2026-11-02,קפה הספרייה,17.7
+2026-11-03,PHOTOPRO TRIAL,0
+2026-11-05,FITZONE חדר כושר,149
+2026-11-05,קפה הספרייה,31.1
+2026-11-08,סופר השכונה,149.4
+2026-11-10,קפה הספרייה,23.8
+2026-11-10,סופר השכונה,123.1
+2026-11-11,קפה הספרייה,15.0
+2026-11-12,STREAMLY PREMIUM,54.9
+2026-11-13,רב-קו טעינה,97.3
+2026-11-14,קפה הספרייה,35.8
+2026-11-15,רב-קו טעינה,93.9
+2026-11-15,פיצה בלילה,64.7
+2026-11-16,קפה הספרייה,31.1
+2026-11-17,PHOTOPRO ANNUAL,239
+2026-11-18,קפה הספרייה,26.5
+2026-11-19,TUNEBOX MUSIC,23.9
+2026-11-19,בית הדפוס,34.7
+2026-11-19,סופר השכונה,87.5
+2026-11-20,סופר השכונה,62.9
+2026-11-20,קפה הספרייה,21.0
+2026-11-21,סופר השכונה,103.8
+2026-11-24,בר הסטודנט,119.8
+2026-11-24,בר הסטודנט,123.1
+2026-11-24,חנות נעליים אונליין,289
+2026-11-25,סופר השכונה,201.1
+2026-11-25,קפה הספרייה,36.5
+2026-11-26,פיצה בלילה,49.4
+2026-11-26,סופר השכונה,91.0
+2026-11-27,קפה הספרייה,17.5
+2026-11-28,קפה הספרייה,23.3
+2026-11-28,פיצה בלילה,63.2
+2026-11-30,בר הסטודנט,50.6
+2026-11-30,סופר השכונה,163.3
+2026-12-01,חנות נעליים אונליין זיכוי,-289
+2026-12-02,STREAMLY STUDENT,27.9
+2026-12-02,קפה הספרייה,21.8
+2026-12-03,קפה הספרייה,24.4
+2026-12-04,פיצה בלילה,59.5
+2026-12-05,FITZONE חדר כושר,149
+2026-12-05,בר הסטודנט,105.7
+2026-12-05,סופר השכונה,92.0
+2026-12-07,קפה הספרייה,17.2
+2026-12-08,בית הדפוס,36.0
+2026-12-08,סופר השכונה,84.6
+2026-12-08,סופר השכונה,187.4
+2026-12-08,סופר השכונה,187.4
+2026-12-09,בית הדפוס,13.8
+2026-12-09,קפה הספרייה,16.8
+2026-12-10,קפה הספרייה,19.5
+2026-12-11,סופר השכונה,99.2
+2026-12-11,סופר השכונה,138.6
+2026-12-12,STREAMLY PREMIUM,54.9
+2026-12-12,פיצה בלילה,63.6
+2026-12-12,סופר השכונה,176.8
+2026-12-13,בר הסטודנט,69.8
+2026-12-14,רב-קו טעינה,85.2
+2026-12-14,בר הסטודנט,79.4
+2026-12-17,רב-קו טעינה,43.0
+2026-12-17,קפה הספרייה,37.4
+2026-12-18,סופר השכונה,167.1
+2026-12-18,פיצה בלילה,49.4
+2026-12-19,TUNEBOX MUSIC,23.9
+2026-12-19,רב-קו טעינה,62.8`.split('\n').map(l=>{const [d,n,a]=l.split(',');return {d,n,a:Math.round(a*100)}});
+const OSH=`2026-10-18,שכר דירה + פיקדון,-3800,2440.0
+2026-10-20,העברה מההורים,1500,3940.0
+2026-10-27,מלגת סיוע,3000,6940.0
+2026-10-29,שכר לימוד תשלום 1,-2150,4790.0
+2026-11-01,הוראת קבע שכר דירה,-1900,2890.0
+2026-11-02,עמלת ניהול חשבון,-12.9,2877.1
+2026-11-09,משכורת קפה הספרייה,2380,5257.1
+2026-11-10,חיוב כרטיס אשראי,-1778.8,3478.3
+2026-11-12,העברה לחיסכון,-800,2678.3
+2026-11-15,חשמל ומים,-164,2514.3
+2026-11-20,העברה מההורים,1500,4014.3
+2026-12-01,הוראת קבע שכר דירה,-1900,2114.3
+2026-12-02,עמלת ניהול חשבון,-12.9,2101.4
+2026-12-03,שכר לימוד תשלום 2,-2150,-48.6
+2026-12-09,משכורת קפה הספרייה,2615,2566.4
+2026-12-10,חיוב כרטיס אשראי,-2819.5,-253.1
+2026-12-13,משיכת מזומן,-300,-553.1
+2026-12-15,חשמל ומים,-238,-791.1
+2026-12-20,העברה מההורים,1500,708.9`.split('\n').map(l=>{const [d,n,a,b]=l.split(',');return {d,n,a:Math.round(a*100),b:Math.round(b*100)}});
+
+/* חישובים, באגורות */
+const $=id=>document.getElementById(id);
+const sum=(r,f=()=>true)=>r.filter(f).reduce((s,x)=>s+x.a,0);
+const card=re=>sum(CARD,x=>re.test(x.n)), osh=re=>-sum(OSH,x=>re.test(x.n));
+const fmt=(a,dec)=>{const v=(Math.abs(a)/100).toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec});return (a<0&&!/^[0.]+$/.test(v)?'−':'')+v};
+const wrap=(a,dec)=>`<span class="n${a<0?' neg':''}"><bdi dir="ltr">${fmt(a,dec)}</bdi> ₪</span>`;
+const exact=a=>wrap(a,2), about=a=>wrap(a,0);
+const owe=a=>`<span class="n neg">${fmt(-a,0)} ₪</span>`;
+const dm=d=>`${+d.slice(8)}.${+d.slice(5,7)}`;
+
+const RENT=190000, SUBS=/^(FITZONE|STREAMLY|TUNEBOX)/, ONEOFF=/PHOTOPRO|ספרי האקדמיה|נעליים/;
+const rent=osh(/שכר דירה/)-RENT, tuition=osh(/שכר לימוד/), utils=osh(/חשמל/), fees=osh(/עמלת/), cash=osh(/מזומן/);
+const cardBills=osh(/כרטיס אשראי/), saving=osh(/חיסכון/), oshOut=-sum(OSH,x=>x.a<0);
+const CATS=[
+  ['שכר דירה','3 תשלומים, בלי הפיקדון',rent],
+  ['שכר לימוד','2 תשלומים',tuition],
+  ['סופר','סופר השכונה',card(/^סופר/)],
+  ['אוכל בחוץ ובילויים','בר, פיצה וקפה',card(/^(בר |פיצה|קפה)/)],
+  ['מנויים וחדר כושר','כולל PHOTOPRO',card(SUBS)+card(/PHOTOPRO/)],
+  ['ספרים והדפסות','',card(/^(ספרי|בית הדפוס)/)],
+  ['תחבורה','טעינות רב-קו',card(/^רב-קו/)],
+  ['חשמל ומים','',utils],
+  ['מזומן','לא ידוע על מה',cash],
+  ['עמלות בנק','',fees],
+  ['נעליים','נקנו והוחזרו',card(/נעליים/)]
+];
+const total=CATS.reduce((s,c)=>s+c[2],0);
+const START=OSH[OSH.length-1].b;
+const decCard=sum(CARD,x=>x.d>='2026-12-01');
+const FEE=1290, UTIL=utils/2, PAY=-osh(/משכורת/)/2, PARENTS=150000, TUIT=215000, FLOOR=100000;
+const daily=sum(CARD,x=>!SUBS.test(x.n)&&!ONEOFF.test(x.n))/62;   // 19.10–19.12 = 62 ימים
+const subsMonth=sum(CARD,x=>x.d>='2026-12-01'&&SUBS.test(x.n));
+const DEC_DAYS=12, JAN_DAYS=31;                                    // 20–31.12, ינואר
+
+function sim({up=0,less=0,pace=1,subs=subsMonth}={}){
+  let b=START;
+  return [
+    ['2027-01-01','שכר דירה',-RENT],
+    ['2027-01-02','עמלת ניהול חשבון',-FEE],
+    ['2027-01-03','שכר לימוד',-TUIT],
+    ['2027-01-09','משכורת (על דצמבר)',PAY],
+    ['2027-01-10','חיוב אשראי של דצמבר',-(decCard+DEC_DAYS*daily*pace)],
+    ['2027-01-15','חשמל ומים',-UTIL],
+    ['2027-01-20','העברה מההורים',PARENTS],
+    ['2027-02-01','שכר דירה',-(RENT+up)],
+    ['2027-02-02','עמלת ניהול חשבון',-FEE],
+    ['2027-02-03','שכר לימוד',-TUIT],
+    ['2027-02-09','משכורת (על ינואר)',PAY*(1-less)],
+    ['2027-02-10','חיוב אשראי של ינואר',-(subs+JAN_DAYS*daily*pace)],
+    ['2027-02-15','חשמל ומים',-UTIL],
+    ['2027-02-20','העברה מההורים',PARENTS]
+  ].map(([d,n,a])=>({d,n,a,b:b+=a}));
+}
+const endOf=s=>s[s.length-1].b, lowOf=s=>s.reduce((m,x)=>x.b<m.b?x:m);
+const base=sim(), end=endOf(base), low=lowOf(base);
+
+/* מספרים בתוך הטקסט */
+const V={
+  total:exact(total), fixed:exact(subsMonth+FEE), endAbs:owe(end), low:about(low.b), lowD:dm(low.d),
+  bigShare:Math.round((rent+tuition)/total*100)+'%', oshOut:exact(oshOut), cardBills:exact(cardBills),
+  deposit:exact(RENT), saving:exact(saving), shoes:exact(28900), bal:exact(START), decCard:exact(decCard),
+  pastLow:exact(Math.min(...OSH.map(x=>x.b))), gap:about(FLOOR-end), gapLow:about(FLOOR-low.b),
+  gapJan:about(FLOOR-base[2].b), zeroEnd:owe(endOf(sim({pace:0,subs:0}))),
+  after:about(RENT+FEE+subsMonth+28*daily), halfWork:about(PAY/2)
+};
+document.querySelectorAll('[data-v]').forEach(e=>e.innerHTML=V[e.dataset.v]);
+
+$('bars').innerHTML=CATS.map(([n,s,a])=>`<li><div>${n}${s?`<small>${s}</small>`:''}</div><div class="track" aria-hidden="true">${a?`<div class="fill" style="width:${a/CATS[0][2]*100}%"></div>`:''}</div><div class="val">${exact(a)}</div></li>`).join('');
+
+const table=(cap,head,rows)=>`<caption>${cap}</caption><thead><tr>${head.map((h,i)=>`<th scope="col"${i?' class="num"':''}>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>i?`<td class="num">${c}</td>`:`<th scope="row" style="font-weight:400">${c}</th>`).join('')}</tr>`).join('')}</tbody>`;
+const by={};CARD.forEach(x=>{(by[x.n]??={a:0,k:0});by[x.n].a+=x.a;by[x.n].k++});
+$('merch').innerHTML=table('עסקאות באשראי, 19.10–19.12. סך הכול '+exact(sum(CARD)),['בית עסק','מספר עסקאות','סכום'],
+  Object.entries(by).sort((p,q)=>q[1].a-p[1].a).map(([n,v])=>[`<bdi>${n}</bdi>`,v.k,exact(v.a)]));
+
+/* סימונים */
+$('flags').innerHTML=[
+  ['STREAMLY: שני מסלולים במקביל',card(/STREAMLY/),'PREMIUM ב-54.90 ₪ (22.10, 12.11, 12.12) וגם STUDENT ב-27.90 ₪ (2.11, 2.12). בין שני החיובים הראשונים של PREMIUM עברו רק 21 יום.','את צריכה את שניהם?'],
+  ['PHOTOPRO: ניסיון חינם שהפך למנוי שנתי',card(/PHOTOPRO/),'ב-3.11 נרשם חיוב של 0 ₪, וב-17.11, אחרי 14 יום, ירד תשלום לשנה.','התכוונת להמשיך? אם לא, אפשר לשאול על ביטול והחזר.'],
+  ['סופר השכונה: אותו סכום פעמיים',18740,'ב-8.12 מופיעות שתי עסקאות זהות של 187.40 ₪, ועוד אחת של 84.60 ₪. זו יכולה להיות כפילות, או שתי קניות.','קנית שם פעמיים באותו סכום? כדאי לבדוק קבלות.'],
+  ['FITZONE: שני חיובים בהפרש של 16 יום',14900,'149 ₪ ב-20.10 ושוב ב-5.11, ומאז ב-5 בחודש. בסך הכול שילמת 447 ₪.','החיוב הראשון היה דמי הרשמה, או חודש כפול? ואת מתאמנת שם?'],
+  ['קפה הספרייה: הרבה סכומים קטנים',card(/^קפה/),by['קפה הספרייה'].k+' קניות, בממוצע 24.91 ₪ לכל אחת. לפי תיאור המשכורת זה גם מקום העבודה שלך.','מגיעה לך הנחת עובדים?'],
+  ['חשמל ומים: קפיצה של 45%',7400,'164 ₪ בנובמבר ו-238 ₪ בדצמבר. ייתכן שזה חימום, אבל החשבון עצמו לא בקבצים.','קריאת המונה בחשבון נכונה?'],
+  ['עמלת ניהול חשבון',fees,'12.90 ₪ בכל חודש.','יש בבנק שלך פטור לסטודנטים? לא יכולתי לבדוק את זה מהקבצים.'],
+  ['TUNEBOX: מנוי מוזיקה',card(/TUNEBOX/),'23.90 ₪ בכל 19 בחודש. החיוב סדיר ואין בו משהו חריג.','עדיין בשימוש?']
+].map(([t,a,p,q])=>`<li><b>${t}</b><span>${exact(a)}<small>${/^(סופר|FITZONE)/.test(t)?'החיוב שבספק':/^חשמל/.test(t)?'ההפרש':'שולם עד היום'}</small></span><p>${p}</p><p class="ask">${q}</p></li>`).join('');
+
+const lev=[['החזר על הקנייה הכפולה בסופר, אם זו טעות',18740],['החזר על PHOTOPRO, אם יאושר',23900],['החזר על החיוב הראשון ב-FITZONE, אם זו טעות',14900],['ביטול STREAMLY PREMIUM לפני 12.1',5490],['החזרת החיסכון לעו"ש',saving],['חצי מהקניות היומיומיות עד סוף ינואר',(DEC_DAYS+JAN_DAYS)*daily/2]];
+const levSum=lev.reduce((s,x)=>s+x[1],0);
+$('levers').innerHTML=table('מה יכול לצמצם את הפער. אף אחד מהסכומים לא מובטח, והם לא כלולים בתחזית.',['אפשרות','סכום'],
+  [...lev.map(([n,a])=>[n,about(a)]),['<b>הכול ביחד</b>',about(levSum)],['<b>עדיין חסר כדי לסיים עם 1,000 ₪</b>','<b>'+about(FLOOR-end-levSum)+'</b>'],['היתרה בנקודה הנמוכה, ב-15.2, גם אחרי הכול',about(low.b+levSum)]]);
+
+const rate=(f,t,n)=>sum(CARD,x=>x.d>=f&&x.d<=t&&!SUBS.test(x.n)&&!ONEOFF.test(x.n))/n/daily;
+const slow=endOf(sim({pace:rate('2026-11-01','2026-11-30',30)})), fast=endOf(sim({pace:rate('2026-12-01','2026-12-19',19)}));
+$('assume').innerHTML=[
+  `נקודת הפתיחה היא היתרה ב-20.12: ${exact(START)}.`,
+  `שכר הדירה נשאר ${about(RENT)}. ההעלאה עוד לא סגורה, ולכן היא מופיעה רק במחוונים.`,
+  `המשכורות בינואר ובפברואר הן ${exact(PAY)} כל אחת, הממוצע של שתי המשכורות עד עכשיו, ונכנסות ב-9 בחודש.`,
+  `חיוב האשראי ב-10 בחודש הוא על כל החודש הקודם. כך היה בשני החיובים שבדקתי.`,
+  `קניות יומיומיות: ${exact(daily)} ליום, הממוצע ב-62 ימי הנתונים, בלי מנויים ובלי הוצאות חד-פעמיות (ספרים, נעליים, PHOTOPRO). הקנייה הכפולה מ-8.12 כלולה בממוצע.`,
+  `מנויים: ${exact(subsMonth)} בחודש. חשמל ומים: ${exact(UTIL)} בחודש, ממוצע של שני חשבונות.`,
+  `לא יהיו עוד משיכות מזומן, העברות לחיסכון, מלגה או הוצאות מפתיעות.`,
+  `לא חישבתי ריבית על המינוס, ומסגרת האשראי שלך לא ידועה לי. אם היא קטנה מהמינוס, הבנק עלול לסרב לתשלומים.`,
+  `אם תוציאי בקצב של נובמבר תסיימי במינוס של בערך ${owe(slow)}, ובקצב של דצמבר במינוס של בערך ${owe(fast)}.`
+].map(x=>`<li>${x}</li>`).join('');
+
+$('events').innerHTML=table('התחזית הרגילה, בשקלים שלמים',['תנועה','תאריך','סכום','יתרה אחרי'],
+  base.map(x=>[x.n,dm(x.d),about(x.a),about(x.b)]));
+
+/* גרף מדרגות: היתרה משתנה רק ביום של תנועה */
+const T=d=>Date.parse(d)/864e5;
+function chart(el,{from,to,min,max,series,area,label}){
+  const W=el.clientWidth,H=W<500?270:320,L=58,R=14,tp=22,B=28;
+  const x=t=>L+(t-T(from))/(T(to)-T(from))*(W-L-R), y=v=>tp+(max-v)/(max-min)*(H-tp-B);
+  const path=p=>p.map((q,i)=>(i?`H${x(T(q.d))}V`:`M${x(T(q.d))},`)+y(q.b)).join('');
+  let s=`<svg height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${label.replace(/"/g,'&quot;')}">`;
+  s+=`<rect x="${L}" y="${y(0)}" width="${W-L-R}" height="${y(min)-y(0)}" fill="var(--badwash)"/>`;
+  for(let v=min;v<=max;v+=200000) s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${v?'var(--grid)':'var(--axis)'}"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${fmt(v,0)}</text>`;
+  s+=`<line x1="${L}" x2="${W-R}" y1="${y(FLOOR)}" y2="${y(FLOOR)}" stroke="var(--good)" stroke-dasharray="2 4" stroke-width="1.5"/>`;
+  s+=`<text x="${W-R}" y="${y(FLOOR)-6}" text-anchor="end">היעד שלך: 1,000</text>`;
+  s+=`<text x="${L+6}" y="${y(min)-8}">אזור המינוס</text>`;
+  for(const m of ['2026-11-01','2026-12-01','2027-01-01','2027-02-01']) if(m>=from&&x(T(to))-x(T(m))>64) s+=`<line x1="${x(T(m))}" x2="${x(T(m))}" y1="${H-B}" y2="${H-B+5}" stroke="var(--axis)"/><text x="${x(T(m))}" y="${H-8}" text-anchor="${m===from?'start':'middle'}">${dm(m)}</text>`;
+  s+=`<text x="${W-R}" y="${H-8}" text-anchor="end">28.2</text>`;
+  for(const q of series) s+=`<path d="${path(q.p)}H${x(T(q.till))}" fill="none" stroke="${q.c}" stroke-width="2" stroke-linejoin="round"${q.dash?' stroke-dasharray="6 4"':''}/>`;
+  for(const q of series) if(q.end){const e=q.p[q.p.length-1];s+=`<circle cx="${x(T(q.till))}" cy="${y(e.b)}" r="4.5" fill="${q.c}" stroke="var(--surface)" stroke-width="2"/><text class="strong" x="${W-R}" y="${y(e.b)+(q.under?20:-10)}" text-anchor="end">${fmt(e.b,0)}</text>`}
+  s+=`<line class="hair" y1="${tp}" y2="${H-B}" stroke="var(--ink2)" visibility="hidden"/></svg><div class="tip" hidden></div>`;
+  el.innerHTML=s;
+  const svg=el.firstChild,tip=el.lastChild,hair=svg.querySelector('.hair');
+  svg.onpointermove=ev=>{
+    const px=ev.clientX-svg.getBoundingClientRect().left;
+    const t=Math.max(T(from),Math.min(T(to),Math.round(T(from)+(px-L)/(W-L-R)*(T(to)-T(from)))));
+    const at=q=>[...q.p].reverse().find(e=>T(e.d)<=t);
+    const rows=series.filter(q=>t>=T(q.p[0].d)&&t<=T(q.till)).map(q=>`${q.n}: <bdi dir="ltr">${fmt(at(q).b,0)}</bdi> ₪`);
+    tip.innerHTML=`<b>${dm(new Date(t*864e5).toISOString().slice(0,10))}</b><br>`+rows.join('<br>');
+    tip.hidden=false;
+    tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth,px>W/2?px-tip.offsetWidth-12:px+12))+'px';
+    hair.setAttribute('x1',x(t));hair.setAttribute('x2',x(t));hair.setAttribute('visibility','visible');
+  };
+  svg.onpointerleave=()=>{tip.hidden=true;hair.setAttribute('visibility','hidden')};
+}
+const lead={d:'2026-12-20',b:START}, END='2027-02-28';
+function draw1(){
+  chart($('c1'),{from:'2026-10-18',to:END,min:-800000,max:800000,
+    label:`יתרת העו"ש מ-18.10 עד 28.2. התחזית יורדת מתחת לאפס ב-1.1 ומסתיימת ביתרה של בערך ${fmt(end,0)} ₪. הפירוט המלא בטבלת התנועות.`,
+    series:[{n:'בפועל',p:OSH,till:'2026-12-20',c:'var(--main)'},{n:'תחזית',p:[lead,...base],till:END,c:'var(--main)',dash:1,end:1}]});
+}
+function scenario(){
+  const up=+$('rent').value,less=+$('work').value,pace=+$('pace').value;
+  return {up,less,pace,s:sim({up:up*100,less:less/100,pace:pace/100})};
+}
+function draw2(){
+  const {s}=scenario();
+  chart($('c2'),{from:'2026-12-20',to:END,min:-1200000,max:200000,
+    label:`השוואה בין התחזית הרגילה לבין התרחיש שבמחוונים, שמסתיים ביתרה של בערך ${fmt(endOf(s),0)} ₪.`,
+    series:[{n:'רגילה',p:[lead,...base],till:END,c:'var(--base)',dash:1},{n:'מחוונים',p:[lead,...s],till:END,c:'var(--main)',end:1,under:endOf(s)<end}]});
+}
+let say,first=true;
+function update(){
+  const {up,less,pace,s}=scenario();
+  const put=(id,html,text)=>{$(id+'O').innerHTML=html;$(id).setAttribute('aria-valuetext',text)};
+  put('rent',up?`<span class="n">${up} ₪</span>`:'ללא העלאה',up?`העלאה של ${up} שקלים`:'ללא העלאה');
+  put('work',less===100?'בלי עבודה':less?`${less}% פחות`:'כרגיל',less===100?'בלי עבודה':less?`${less} אחוז פחות`:'כרגיל');
+  put('pace',`${pace}%, ${about(daily*pace/100)} ליום`,`${pace} אחוז מהקצב, ${Math.round(daily*pace/1e4)} שקלים ליום`);
+  const e=endOf(s),l=lowOf(s),d=Math.round((e-end)/100);
+  $('res').innerHTML=`סוף הסמסטר: <strong>${about(e)}</strong>`;
+  $('resMore').innerHTML=`הנקודה הנמוכה: ${about(l.b)} ב-${dm(l.d)}. `+
+    (d?`המינוס ${d<0?'גדול':'קטן'} ב-${about(Math.abs(d)*100)} מבתחזית הרגילה.`:'זו התחזית הרגילה.');
+  clearTimeout(say);
+  if(!first) say=setTimeout(()=>$('live').textContent=$('res').textContent+'. '+$('resMore').textContent,600);
+  first=false;
+  draw2();
+}
+['rent','work','pace'].forEach(i=>{
+  let was;
+  $(i).addEventListener('input',update);
+  /* גלילה של הדף שמתחילה על מחוון לא משנה את הערך */
+  $(i).addEventListener('pointerdown',()=>was=$(i).value);
+  $(i).addEventListener('pointercancel',()=>{$(i).value=was;update()});
+});
+const set=(r,w,p)=>{$('rent').value=r;$('work').value=w;$('pace').value=p;update()};
+$('landlord').onclick=()=>set(300,50,100);
+$('reset').onclick=()=>set(0,0,100);
+$('scen').innerHTML=table('ארבעה תרחישים מוכנים, באותו קצב קניות',['תרחיש','סוף הסמסטר','נקודה נמוכה'],
+  [['כמו היום',{}],['העלאה של <span class="n">300 ₪</span> מ-1.2',{up:30000}],['חצי עבודה בינואר',{less:.5}],['שניהם יחד',{up:30000,less:.5}]].map(([n,o])=>{const s=sim(o);return [n,about(endOf(s)),about(lowOf(s).b)]}));
+update();draw1();
+let w=innerWidth;addEventListener('resize',()=>{if(innerWidth!==w){w=innerWidth;draw1();draw2()}});
+</script>
+</body>
+</html>

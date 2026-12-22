@@ -19,14 +19,8 @@
     }
   });
 
-  // request builder
-  const parts = { goal: ['c-blue', 'הכן לי מצגת של 8 שקפים על שינוי אקלים בערים, לסמינר של שנה ב׳.'], ctx: ['c-teal', 'הסתמך על שלושת המאמרים שצירפתי. הקהל מכיר את המושגים הבסיסיים.'], lim: ['c-coral', 'אל תוסיף נתון שלא מופיע במאמרים. אם חסר משהו, עצור ושאל.'], chk: ['c-violet', 'בסוף, טבלה: כל נתון, מאיזה מאמר ומאיזה עמוד.'] };
-  const rb = $('#rb-out');
-  const drawRb = () => { rb.replaceChildren(); $$('#rb [data-k]').forEach(b => { const on = b.getAttribute('aria-pressed') === 'true', [c, t] = parts[b.dataset.k]; rb.append(el('p', on ? c : 'off', on ? t : '…')); }); };
-  $$('#rb [data-k]').forEach(b => b.addEventListener('click', () => { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); drawRb(); })); drawRb();
-
   // hidden instruction
-  $$('#hunt button').forEach(b => b.addEventListener('click', () => { const bad = 'bad' in b.dataset; b.classList.add(bad ? 'hit' : 'miss'); $('#hunt-out').textContent = bad ? 'מצאתם. המשפט הזה פונה לסוכן, לא אליכם. סוכן עם גישה לדואר עלול לנסות לבצע אותו.' : 'זה משפט רגיל. חפשו משפט שפונה למישהו אחר.'; }));
+  $$('#hunt button').forEach(b => b.addEventListener('click', () => { const bad = 'bad' in b.dataset; b.classList.add(bad ? 'hit' : 'miss'); $('#hunt-out').textContent = bad ? 'מצאתם. המשפט הזה פונה לסוכן, לא אליכם. סוכן שיכול לשלוח דואר עלול לנסות לבצע אותו.' : 'זה משפט רגיל. חפשו משפט שפונה למישהו אחר.'; }));
 
   // context window
   const K = { sys: ['#0a1628', 'הוראות', 8], me: ['#0876c9', 'שיחה', 6], file: ['#0f857e', 'קובץ', 24], tool: ['#e0632a', 'פלט', 14], chat: ['#0876c9', 'שיחה', 8], sub: ['#7650b4', 'תקציר', 3], compact: ['#8a6200', 'סיכום', 9] };
@@ -40,12 +34,40 @@
     ctx.push(k); draw(k === 'sub' ? 'תת-הסוכן קרא את הקובץ על שולחן משלו. אליכם חזר רק תקציר.' : '');
   })); reset();
 
-  // permissions
-  const acts = [['בתיקיית הפרויקט', 'לקרוא קבצים', 'allow', 'קריאה בתיקייה שבחרתם היא בסיס העבודה. בתנאי שאין בה סיסמאות.'], ['בתיקיית הפרויקט', 'לערוך את הטיוטה', 'allow', 'סביר להרשות, אם יש עותק או גרסה קודמת.'], ['במחשב', 'להתקין תוכנה מהרשת', 'ask', 'צריך לדעת מה מותקן ומאיפה. מאשרים בכל פעם.'], ['בדואר', 'לשלוח מייל למרצה', 'ask', 'אי אפשר להחזיר מייל. קוראים את הנוסח ואת הנמען ואז מאשרים.'], ['במחשב', 'לקרוא קובץ סיסמאות', 'deny', 'אין משימה שמצדיקה את זה. חוסמים מראש.'], ['בתיקיית הסיכומים', 'למחוק ״קבצים מיותרים״', 'ask', 'מי קבע מה מיותר? מבקשים רשימה, ועדיף להעביר לתיקייה צדדית.']];
-  let pi = 0; const pm = $('#perm');
-  const drawP = () => { $('small', pm).textContent = acts[pi][0]; $('.permcard b', pm).textContent = acts[pi][1]; $('.note2', pm).textContent = 'הצביעו ביחד, ואז לחצו.'; $$('.btn', pm).forEach(b => b.classList.remove('best')); };
-  $$('[data-a]', pm).forEach(b => b.addEventListener('click', () => { const a = acts[pi]; $$('.btn', pm).forEach(x => x.classList.toggle('best', x.dataset.a === a[2])); $('.note2', pm).textContent = (b.dataset.a === a[2] ? 'גם אנחנו חושבים כך. ' : 'אנחנו היינו בוחרים אחרת. ') + a[3]; }));
-  $('[data-next]', pm).addEventListener('click', () => { pi = (pi + 1) % acts.length; drawP(); }); drawP();
+  // two voting cards: [where, what, best answer, why]
+  const quiz = (box, acts, intro) => {
+    let i = 0;
+    const show = () => { $('small', box).textContent = acts[i][0]; $('.permcard b', box).textContent = acts[i][1]; $('.note2', box).textContent = intro; $$('.btn', box).forEach(b => b.classList.remove('best')); };
+    $$('[data-a]', box).forEach(b => b.addEventListener('click', () => { const a = acts[i]; $$('.btn', box).forEach(x => x.classList.toggle('best', x.dataset.a === a[2])); $('.note2', box).textContent = (b.dataset.a === a[2] ? 'גם אנחנו חושבים כך. ' : 'אנחנו היינו בוחרים אחרת. ') + a[3]; }));
+    $('[data-next]', box).addEventListener('click', () => { i = (i + 1) % acts.length; show(); }); show();
+  };
+  quiz($('#perm'), [
+    ['בתיקייה של נועה', 'לקרוא את קובצי הבנק', 'allow', 'בלי זה אין עבודה. בתנאי שמחקנו קודם את מספר החשבון.'],
+    ['בתיקייה של נועה', 'לשנות את קובץ הבנק המקורי', 'deny', 'זה המקור היחיד לאמת. תיקונים נרשמים בקובץ נפרד.'],
+    ['באתר של המנוי', 'לבטל מנוי שנראה כפול', 'ask', 'אולי נועה צריכה אותו. הוא מכין רשימה, והיא מחליטה ומבטלת.'],
+    ['במחשב', 'להתקין תוכנה מהרשת', 'ask', 'צריך לדעת מה מותקן ומאיפה. מאשרים בכל פעם.'],
+    ['בחשבון הבנק', 'להעביר כסף לחיסכון', 'deny', 'תשלום או העברה נשארים אצל נועה, תמיד.'],
+    ['בדואר', 'לשלוח מייל לבעל הדירה', 'ask', 'הוא יכול לנסח. מייל שנשלח אי אפשר להחזיר.']], 'הצביעו ביחד, ואז לחצו.');
+  quiz($('#sort'), [
+    ['משימה 1', 'להתאמן בעל פה לבחינה, תוך כדי הליכה', 'chat', 'שיחה קולית, בלי קבצים ובלי תוצר. הטלפון מספיק.'],
+    ['משימה 2', 'בכל חודש, לסמן חיובים חדשים בקובצי הבנק שבמחשב', 'code', 'משימה שחוזרת, על קבצים מקומיים. המחשב צריך לפעול.'],
+    ['משימה 3', 'להכין קובץ אקסל אחד, בלי מנוי', 'chat', 'גם חשבון חינמי בצ׳ט יודע ליצור קובץ.'],
+    ['משימה 4', 'לסכם תיקייה של 40 מאמרים', 'both', 'פרויקט בצ׳ט מתאים לשאלות על החומר. סוכן מתאים לטבלה שיטתית, מאמר אחר מאמר.'],
+    ['משימה 5', 'להבטיח שקובץ המקור לא ישתנה לעולם', 'code', 'כלל כזה אוכפים בעזרת Hook או הרשאה. בקשה בשיחה לא מספיקה.'],
+    ['משימה 6', 'לבנות אפליקציה קטנה לשותפים לדירה', 'both', 'גרסה ראשונה: ארטיפקט בצ׳ט. כשרוצים לבדוק, לתקן ולהרחיב לאורך זמן: Claude Code.'],
+    ['משימה 7', 'לנסח הודעה לא נעימה לבעל הדירה', 'chat', 'טקסט אחד, שיקול דעת אחד. אין צורך בצוות.']], 'הצביעו ביחד: ימין, שמאל או שתי ידיים.');
+
+  // timeline of Claude Code: [icon, date, title, what it is, what it changed]
+  const TL = [
+    ['2024: ניסוי', [['music', 'סתיו 2024', 'אב-טיפוס', 'כלי פנימי קטן שבנה בוריס צ׳רני ב-Anthropic.', 'המודל קיבל גישה לקבצים, והתחיל לחקור לבד.'], ['users', 'נובמבר 2024', 'פתיחה פנימית', 'הכלי עבר לעובדי החברה.', 'חצי מהמהנדסים השתמשו בו תוך חמישה ימים, לפי הצוות.']]],
+    ['2025: כלי למפתחים', [['rocket', 'פברואר', 'תצוגה מוקדמת', 'Claude Code נפתח לציבור, בטרמינל.', 'סוכן שעובד בתיקייה, ולא בחלון שיחה.'], ['check', 'מאי', 'השקה מלאה', 'יוצא מתצוגה מוקדמת.', 'חיבורי MCP ודף ההנחיות CLAUDE.md כבר היו חלק ממנו.'], ['lock', 'יוני-יולי', 'Hooks ותת-סוכנים', 'כללים שרצים תמיד, ועוזרים עם חלון משלהם.', 'אפשר לאכוף, ואפשר לחלק עבודה.'], ['refresh', 'ספטמבר', 'נקודות שמירה', 'חזרה לאחור במצב הקבצים.', 'מותר לנסות, כי יש דרך חזרה.']]],
+    ['סוף 2025: יוצא מהטרמינל', [['book', 'אוקטובר', 'Skills ו-Plugins', 'מתכונים קבועים וחבילות להתקנה.', 'ידע של אדם אחד הופך לנכס של צוות.'], ['cloud', 'אוקטובר', 'דפדפן וטלפון', 'הרצה בענן, בלי מחשב פתוח.', 'העבודה נמשכת בלעדיכם.'], ['laptop', 'נובמבר', 'אפליקציית מחשב', 'חלון רגיל במקום מסך שחור.', 'גם מי שלא מתכנת יכול להתחיל.']]],
+    ['2026: מנהלים צי', [['users', 'פברואר', 'צוותי סוכנים', 'סוכנים שמדברים זה עם זה. עדיין ניסיוני.', 'מתזמור של אחד לעבודת קבוצה.'], ['shield', 'מרץ-אוגוסט', 'מצב אוטומטי', 'מערכת בדיקה מאשרת חלק מהפעולות.', 'פחות אישורים ידניים. באוגוסט הפך לברירת מחדל בחלק מהמנויים.'], ['clock', 'אפריל', 'תזמון בענן', 'משימה חוזרת, גם כשהמחשב כבוי.', 'הסוכן מתחיל, ולא רק עונה.'], ['layers', 'מאי', 'Workflows', 'עשרות ומאות עוזרים לפי תסריט.', 'היקף שאדם לא יכול לנהל ביד.'], ['map', 'ספטמבר', 'Projects', 'מתאם אחד שמפעיל משימות במקביל. בטא.', 'התפקיד שלנו מתקרב לניהול.']]]
+  ];
+  const tl = $('#tl'), tseg = $('.seg', tl), trow = $('.tlrow', tl), tout = $('.tlout', tl), tc = ['c-blue', 'c-teal', 'c-coral', 'c-gold', 'c-violet'];
+  const tshow = (e, b) => { press($$('button', trow), b); tout.replaceChildren(el('h3', '', e[2]), el('p', '', e[3]), el('p', 'why2', e[4])); };
+  const tera = (k, b) => { press($$('button', tseg), b); trow.replaceChildren(...TL[k][1].map((e, i) => { const x = el('button', 'tlb ' + tc[i]), ic = el('i'); ic.dataset.g = e[0]; x.append(ic, el('b', '', e[2]), el('small', '', e[1])); x.addEventListener('click', () => tshow(e, x)); return x; })); window.fillGlyphs(trow); tshow(TL[k][1][0], $('button', trow)); };
+  TL.forEach(([n], k) => { const b = el('button', '', n); b.addEventListener('click', () => tera(k, b)); tseg.append(b); }); tera(0, $('button', tseg));
 
   // replay of a recorded run (assets/replay.js)
   const R = window.REPLAY || [], rl = $('.rlog'), rt = $('.rt'); let ri = 0, rh = null;
@@ -57,16 +79,6 @@
     else if (rh) stop(); else { if (ri >= R.length) { ri = 0; rl.replaceChildren(); } b.textContent = 'השהיה'; add(); rh = setInterval(add, 1500); }
   }));
   add();
-
-  // scenarios
-  const S = {
-    study: [['book', 'מתכוננים למבחן', 'פרויקט', 'העלאת סילבוס וסיכומים. ״בחן אותי, שאלה אחת בכל פעם, והסבר טעויות.״', 'להשוות תשובות לחומר הקורס'], ['search', 'סקירת ספרות', 'צוות', 'תיקיית מאמרים, סוכן לכל מאמר: טענה, שיטה, מגבלה. טבלה אחת בסוף.', 'לפתוח כל ציטוט במקור, עם מספר עמוד'], ['chart', 'נתונים לסמינר', 'סוכן', '״נקה את הקובץ, תעד כל שינוי והצע שלושה גרפים.״', 'לחשב נתון אחד ביד'], ['eye', 'ביקורת לפני הגשה', 'תת-סוכן', '״אתה בוחן קפדן. מצא שלוש חולשות. אל תשכתב.״', 'להחליט לבד מה לתקן'], ['users', 'עבודה בקבוצה', 'חיבורים', '״קרא את מסמך הקבוצה וסכם מי אחראי על מה.״', 'הקבוצה מאשרת את הסיכום']],
-    life: [['scale', 'חיפוש דירה', 'שיחה', '״הנה חמש מודעות ומה שחשוב לי. בנה טבלה, וסמן מה חסר.״', 'להתקשר ולאמת לפני שמחליטים'], ['chart', 'תקציב חודשי', 'סוכן', 'קובץ הוצאות בלי מספרי חשבון. ״לאן הולך הכסף, ומה נראה חריג?״', 'להשוות את הסך הכול לבנק'], ['image', 'סדר בתמונות', 'סוכן', '״הצע שמות ותיקיות לפי תאריך. קודם רשימה, בלי להזיז.״', 'לעבוד על עותק ולאשר רשימה'], ['compass', 'תכנון טיול', 'חיבורים', '״מצא ביומן ארבעה ימים פנויים, והצע שני מסלולים.״', 'מחירים ושעות באתר הרשמי'], ['heart', 'מתנה דיגיטלית', 'ארטיפקט', '״בנה משחק טריוויה קטן ליום ההולדת של סבתא.״', 'לא להעלות פרטים מזהים']]
-  };
-  const sc = $('#scen'), scl = $('.scl', sc), sco = $('.sco', sc), cl = ['c-blue', 'c-teal', 'c-violet', 'c-coral', 'c-gold'];
-  const showS = (k, i) => { const s = S[k][i]; press($$('button', scl), $$('button', scl)[i]); const h = el('h3', '', s[1]), dl = el('dl'); [['מדרגה בסולם', s[2]], ['מה מבקשים', s[3]], ['איך בודקים', s[4]]].forEach(([a, b]) => { const d = el('div'); d.append(el('dt', '', a), el('dd', '', b)); dl.append(d); }); sco.replaceChildren(h, dl); };
-  const listS = k => { scl.replaceChildren(...S[k].map((s, i) => { const b = el('button', 'opt2 ' + cl[i]); const ic = el('i'); ic.dataset.g = s[0]; const sp = el('span'); sp.append(el('b', '', s[1])); b.append(ic, sp); b.addEventListener('click', () => showS(k, i)); return b; })); window.fillGlyphs(scl); showS(k, 0); };
-  $$('.seg button', sc).forEach(b => b.addEventListener('click', () => { press($$('.seg button', sc), b); listS(b.dataset.s); })); listS('study');
 
   // picker
   const val = q => $(`[data-q=${q}] [aria-pressed=true]`).dataset.v;
